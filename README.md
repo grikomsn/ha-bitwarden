@@ -42,7 +42,9 @@ Versions follow Bitwarden lite (`2026.11.0`), with a fourth number for
 packaging-only changes (`2026.11.0.1`). Each release publishes Cosign-signed
 `amd64`/`aarch64` images to `ghcr.io/grikomsn/ha-bitwarden-lite` and a
 [GitHub release](https://github.com/grikomsn/ha-bitwarden/releases).
-Dependencies are kept current by Renovate. See [RELEASING.md](RELEASING.md).
+Dependencies are kept current by Renovate, except Bitwarden lite, which the
+[sync workflow](.github/workflows/sync-bitwarden-lite.yaml) keeps current.
+See [RELEASING.md](RELEASING.md).
 
 ## Status
 

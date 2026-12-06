@@ -7,18 +7,6 @@
   ],
   "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "Keep the app version in lockstep with the Bitwarden lite image tag",
-      "managerFilePatterns": ["/^bitwarden_lite/config\\.yaml$/"],
-      "matchStrings": ["version: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:\\.\\d+)?\""],
-      "depNameTemplate": "ghcr.io/bitwarden/lite",
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      "autoReplaceStringTemplate": "version: \"{{{newValue}}}\""
-    }
-  ],
   "packageRules": [
     {
       "description": "GitHub Actions: one grouped PR, merged automatically once CI passes",
@@ -27,13 +15,9 @@
       "automerge": true
     },
     {
-      "description": "Bitwarden lite: Dockerfile tag + digest and config.yaml version in one PR",
+      "description": "Bitwarden lite: kept current by the Sync Bitwarden lite workflow (.github/workflows/sync-bitwarden-lite.yaml), which also writes the CHANGELOG and flags changes to the image's entrypoint and supervisord. See RELEASING.md.",
       "matchPackageNames": ["ghcr.io/bitwarden/lite"],
-      "groupName": "Bitwarden lite",
-      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      "prBodyNotes": [
-        "Before merging: add a `## {{{newVersion}}}` section to `bitwarden_lite/CHANGELOG.md` (the version check fails until you do). See RELEASING.md."
-      ]
+      "enabled": false
     },
     {
       "description": "Tailscale and cloudflared: one grouped PR; needs a packaging revision",

@@ -32,15 +32,70 @@ awesomeversion 25.8.0, the version the Supervisor pins).
   the version to use. Edits to comments, docs, translations and the `image`
   key don't need a bump.
 
-## Dependency updates (Renovate)
+## Bitwarden lite updates (Sync Bitwarden lite)
 
-[Renovate](renovate.json) opens PRs on Monday mornings (UTC):
+The [Sync Bitwarden lite workflow](.github/workflows/sync-bitwarden-lite.yaml)
+runs every two hours (or from the Actions tab) and keeps one pull request,
+`Bitwarden lite <version>`, on the `sync/bitwarden-lite` branch. Its
+[script](.github/scripts/sync_bitwarden_lite.py):
+
+1. Takes the newest numeric Bitwarden lite image tag on GHCR that is newer
+   than the one in the Dockerfile, as long as the image is published for
+   both `amd64` and `arm64`. Release notes come from `bitwarden/self-host`
+   (the image's own repository), falling back to `bitwarden/server` for
+   hotfix tags that only exist there.
+2. Updates the Dockerfile `FROM` (tag and index digest), `version` in
+   `config.yaml` (dropping the packaging revision), the version in
+   `README.md`, and adds a CHANGELOG section linking each upstream release
+   it covers.
+3. Turns on auto-merge, so it merges once CI and the smoke test pass and the
+   Release workflow publishes it. It labels the PR **needs-review** and
+   leaves it for you instead when the upstream year changed, or the upstream
+   image's entrypoint, CMD, environment, user, working directory, ports or
+   volumes changed, or `bitwarden-lite/entrypoint.sh` or
+   `bitwarden-lite/supervisord/` changed. The PR says which. Check those
+   against `run.sh`, `follow-logs.sh` and the Dockerfile (see below), then
+   merge.
+
+If a newer release comes out while the PR is open, the next run moves the
+same PR forward. A month can bring several releases; the Supervisor only
+cares that the version goes up.
+
+It needs the `BITWARDEN_SYNC_TOKEN` secret: a fine-grained token for this
+repository with Contents and Pull requests set to read and write. A pull
+request or merge made with the workflow's own `GITHUB_TOKEN` would start
+neither CI nor the Release workflow. When the token expires, the workflow
+fails at checkout; create a new one and replace the secret. Auto-merge
+waits for the checks that the `main` ruleset requires (`lint`,
+`Version and changelog` and both `build` jobs).
+
+## Other dependency updates (Renovate)
+
+[Renovate](renovate.json) opens PRs on Monday mornings (UTC). It no longer
+updates Bitwarden lite itself; the sync workflow above does.
 
 | PR | What it changes | What you do |
 | --- | --- | --- |
 | **GitHub Actions** | Action versions and commit SHAs | Nothing. It merges itself when CI passes. |
-| **Bitwarden lite** | Dockerfile tag and digest, and `version` in `config.yaml` | Add a `## <new version>` CHANGELOG section, then merge. |
 | **Tailscale and cloudflared** | Dockerfile tag and digest | Bump `version` to the next revision (CI names it), add a CHANGELOG section, then merge. |
+
+The packaging leans on a few things in Bitwarden lite's image that a release
+could change. The sync PR checks them; for a **needs-review** PR, look for
+them in its release notes (and in `bitwarden-lite/entrypoint.sh`,
+`bitwarden-lite/supervisord/` and the Dockerfile upstream):
+
+- **The entrypoint's environment contract.** `run.sh` exports `BW_DOMAIN`,
+  `BW_INSTALLATION_ID`, `BW_INSTALLATION_KEY`, `BW_DB_PROVIDER`,
+  `BW_ENABLE_SSL`, `BW_PORT_HTTP`, `BACKUP_DB`, `BW_REAL_IPS` and the
+  `globalSettings__*` settings, then execs `/entrypoint.sh`. If upstream
+  stops reading one of them, the app's options stop working.
+- **supervisord's include folder and logs.** The image includes
+  `/etc/supervisor.d/*.ini`; `run.sh` drops `ha-cloudflared.ini` and
+  `ha-tailscale.ini` there. `follow-logs.sh` tails the per-service logs
+  under `/var/log/bitwarden`.
+- **The data folder and port.** `/etc/bitwarden` is the app's data folder
+  (`map` in `config.yaml`) and holds the SQLite database; nginx serves plain
+  HTTP on 8080, and the watchdog checks `/alive`.
 
 ## Publishing
 
