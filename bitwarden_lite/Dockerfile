@@ -6,7 +6,7 @@ FROM docker.io/tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b436
 FROM docker.io/cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6 AS cloudflared
 
 # Official Bitwarden lite image (multi-arch: amd64, arm64, armv7).
-FROM ghcr.io/bitwarden/lite:2026.11.0@sha256:89c1844364fa6fe09e145e73b035c0e01d6194d317fb10853e30bc672a4648fb
+FROM ghcr.io/bitwarden/lite:2026.11.3@sha256:c59e637eef80bcafd431afa258114eea8abd61cf321e5733d8fe9eb18a85f409
 
 COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscaled /usr/local/bin/
 COPY --from=cloudflared /usr/local/bin/cloudflared /usr/local/bin/

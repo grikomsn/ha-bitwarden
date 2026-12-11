@@ -21,7 +21,7 @@ Install app → ⋮ → Repositories**, then install **Bitwarden lite**.
 
 | App | Description |
 | --- | --- |
-| [Bitwarden lite](bitwarden_lite/) | Bitwarden lite 2026.11.0 with built-in cloudflared and Tailscale. [Docs](bitwarden_lite/DOCS.md) |
+| [Bitwarden lite](bitwarden_lite/) | Bitwarden lite 2026.11.3 with built-in cloudflared and Tailscale. [Docs](bitwarden_lite/DOCS.md) |
 
 ## How it fits together
 
