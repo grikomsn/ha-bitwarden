@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.11.3
+
+- Bitwarden lite 2026.11.3. Release notes: [2026.11.3](https://github.com/bitwarden/server/releases/tag/v2026.11.3).
+
 ## 2026.11.0.1
 
 - Fix the `could not open error log file ... Permission denied` alert nginx
